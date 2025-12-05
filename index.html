@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恋爱占有欲指数 (RPI) 测评</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #fff5f7 50%, #ffe8f0 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c94b7d 100%);
+            color: white;
+        }
+
+        .heart-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .intro h2 {
+            color: #c94b7d;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .intro p {
+            color: #666;
+            line-height: 1.8;
+            margin-bottom: 10px;
+        }
+
+        .dimension-intro {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .dimension-card {
+            background: #fff5f7;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #ff6b9d;
+        }
+
+        .dimension-card h4 {
+            color: #c94b7d;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .dimension-card p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .question-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            background: #fff5f7;
+            padding: 15px 20px;
+            border-radius: 10px;
+            color: #c94b7d;
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 18px;
+            border-left: 4px solid #ff6b9d;
+        }
+
+        .question {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #fafafa;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .question:hover {
+            background: #fff5f7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 157, 0.1);
+        }
+
+        .question-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .option:hover {
+            border-color: #ff6b9d;
+            background: #fff5f7;
+        }
+
+        .option.selected {
+            background: #ff6b9d;
+            border-color: #ff6b9d;
+            color: white;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b9d 0%, #c94b7d 100%);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c94b7d 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: block;
+            margin: 30px auto;
+            min-width: 200px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 107, 157, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 结果页面样式 */
+        .result-header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .score-display {
+            font-size: 120px;
+            font-weight: 700;
+            color: #ff6b9d;
+            line-height: 1;
+            margin: 20px 0;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 10px 30px;
+            background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%);
+            color: #8b4513;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 40px;
+            background: #f0f0f0;
+            border-radius: 20px;
+            position: relative;
+            margin: 30px 0;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50 0%, #ffd89b 50%, #ff6b9d 100%);
+            transition: width 1s ease-out;
+            border-radius: 20px;
+        }
+
+        .score-bar-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .score-description {
+            text-align: center;
+            font-size: 18px;
+            color: #666;
+            margin: 20px 0;
+            line-height: 1.8;
+        }
+
+        .result-section {
+            margin: 40px 0;
+            padding: 30px;
+            background: #fafafa;
+            border-radius: 12px;
+        }
+
+        .result-section h3 {
+            color: #c94b7d;
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-section h3::before {
+            content: '';
+            width: 6px;
+            height: 24px;
+            background: #ff6b9d;
+            border-radius: 3px;
+        }
+
+        .result-text {
+            color: #555;
+            line-height: 1.8;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .dimension-result {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #ff6b9d;
+        }
+
+        .dimension-result h4 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dimension-result .dim-icon {
+            font-size: 20px;
+        }
+
+        .dimension-result .dim-score {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ff6b9d;
+            margin: 10px 0;
+        }
+
+        .dimension-result .dim-desc {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .dimension-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .dimension-bar-fill {
+            height: 100%;
+            background: #ff6b9d;
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        .suggestions {
+            list-style: none;
+        }
+
+        .suggestions li {
+            padding: 15px 20px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+            color: #555;
+            line-height: 1.6;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .suggestions li::before {
+            content: '✓';
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .detail-scores {
+            margin-top: 30px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border: 1px solid #f0f0f0;
+        }
+
+        .detail-item h4 {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .detail-item p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .detail-item .score-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .detail-item .score-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #ff6b9d;
+        }
+
+        .detail-item .score-stats {
+            text-align: right;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .options {
+                flex-direction: column;
+            }
+
+            .option {
+                min-width: 100%;
+            }
+
+            .score-display {
+                font-size: 80px;
+            }
+
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 问卷页面 -->
+        <div id="questionnaire-page">
+            <div class="header">
+                <div class="heart-icon">♥</div>
+                <h1>恋爱占有欲指数测评</h1>
+                <p>Relationship Possessiveness Index (RPI)</p>
+            </div>
+
+            <div class="content">
+                <div class="intro">
+                    <h2>了解你的恋爱占有欲</h2>
+                    <p>本测评将帮助您了解自己在恋爱关系中的占有欲水平</p>
+                    <p>通过四个维度全面分析：控制欲望、嫉妒强度、情感依赖和关系不安</p>
+                    
+                    <div class="dimension-intro">
+                        <div class="dimension-card">
+                            <h4>🎯 控制欲望</h4>
+                            <p>对伴侣的控制倾向和监控行为</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>💚 嫉妒强度</h4>
+                            <p>嫉妒情绪的强度和频率</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>💝 情感依赖</h4>
+                            <p>对伴侣的情感依赖程度</p>
+                        </div>
+                        <div class="dimension-card">
+                            <h4>⚠️ 关系不安</h4>
+                            <p>在关系中的不安全感水平</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+
+                <div id="questions-container"></div>
+
+                <button class="btn" id="submit-btn" onclick="calculateResults()" disabled>提交测评</button>
+            </div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div id="result-page" class="hidden">
+            <div class="header">
+                <div class="heart-icon">♥</div>
+                <h1>恋爱占有欲指数 (RPI)</h1>
+            </div>
+
+            <div class="content">
+                <div class="result-header">
+                    <div class="score-display" id="total-score">0</div>
+                    <div class="level-badge" id="level-badge">评估中...</div>
+                    
+                    <div class="score-bar">
+                        <div class="score-bar-fill" id="score-bar-fill"></div>
+                    </div>
+                    <div class="score-bar-labels">
+                        <span>0 (自由自在)</span>
+                        <span>50 (恰到好处)</span>
+                        <span>100 (爱到极致)</span>
+                    </div>
+                    
+                    <div class="score-description" id="score-description"></div>
+                </div>
+
+                <div class="result-section">
+                    <h3>📊 结果解释</h3>
+                    <p class="result-text" id="result-interpretation"></p>
+                </div>
+
+                <div class="result-section">
+                    <h3>📈 四维度分析</h3>
+                    <div class="dimensions-grid" id="dimensions-grid"></div>
+                </div>
+
+                <div class="result-section">
+                    <h3>💡 个性化建议</h3>
+                    <ul class="suggestions" id="suggestions-list"></ul>
+                </div>
+
+                <div class="result-section">
+                    <h3>📋 量表详细分数</h3>
+                    <div class="detail-scores" id="detail-scores"></div>
+                </div>
+
+                <button class="btn" onclick="restartTest()">重新测评</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据
+        const questions = {
+            control: [
+                { text: "我经常想知道伴侣在做什么", dimension: "控制欲望" },
+                { text: "我希望伴侣随时向我报告行踪", dimension: "控制欲望" },
+                { text: "我会查看伴侣的手机或社交媒体", dimension: "控制欲望" },
+                { text: "我不喜欢伴侣有太多独立的社交活动", dimension: "控制欲望" },
+                { text: "我希望参与伴侣的所有决定", dimension: "控制欲望" },
+                { text: "我会限制伴侣与某些人接触", dimension: "控制欲望" }
+            ],
+            jealousy: [
+                { text: "当伴侣与异性交谈时，我会感到不舒服", dimension: "嫉妒强度" },
+                { text: "我常常担心伴侣会被别人吸引", dimension: "嫉妒强度" },
+                { text: "看到伴侣称赞别人，我会感到嫉妒", dimension: "嫉妒强度" },
+                { text: "我会拿伴侣和前任或其他人比较", dimension: "嫉妒强度" },
+                { text: "伴侣的前任让我感到威胁", dimension: "嫉妒强度" },
+                { text: "我经常想象伴侣可能不忠的场景", dimension: "嫉妒强度" }
+            ],
+            dependency: [
+                { text: "没有伴侣在身边，我会感到空虚", dimension: "情感依赖" },
+                { text: "我需要伴侣频繁地表达爱意", dimension: "情感依赖" },
+                { text: "我很难接受与伴侣短暂的分离", dimension: "情感依赖" },
+                { text: "伴侣是我生活的中心", dimension: "情感依赖" },
+                { text: "我担心失去伴侣后无法生活", dimension: "情感依赖" },
+                { text: "我需要伴侣的陪伴才能感到快乐", dimension: "情感依赖" }
+            ],
+            insecurity: [
+                { text: "我经常担心这段关系会结束", dimension: "关系不安" },
+                { text: "我觉得自己不够好，配不上伴侣", dimension: "关系不安" },
+                { text: "我害怕伴侣会离开我", dimension: "关系不安" },
+                { text: "伴侣的态度变化会让我高度紧张", dimension: "关系不安" },
+                { text: "我需要伴侣不断确认对我的爱", dimension: "关系不安" },
+                { text: "我担心有人会取代我的位置", dimension: "关系不安" }
+            ]
+        };
+
+        const allQuestions = [
+            ...questions.control,
+            ...questions.jealousy,
+            ...questions.dependency,
+            ...questions.insecurity
+        ];
+
+        const answers = new Array(allQuestions.length).fill(null);
+
+        // 初始化问卷
+        function initQuestionnaire() {
+            const container = document.getElementById('questions-container');
+            const sections = [
+                { title: '控制欲望量表', questions: questions.control, startIndex: 0 },
+                { title: '嫉妒强度量表', questions: questions.jealousy, startIndex: 6 },
+                { title: '情感依赖量表', questions: questions.dependency, startIndex: 12 },
+                { title: '关系不安全感量表', questions: questions.insecurity, startIndex: 18 }
+            ];
+
+            sections.forEach(section => {
+                const sectionDiv = document.createElement('div');
+                sectionDiv.className = 'question-section';
+                
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'section-title';
+                titleDiv.textContent = section.title;
+                sectionDiv.appendChild(titleDiv);
+
+                section.questions.forEach((q, idx) => {
+                    const questionIndex = section.startIndex + idx;
+                    const questionDiv = document.createElement('div');
+                    questionDiv.className = 'question';
+                    
+                    const questionText = document.createElement('div');
+                    questionText.className = 'question-text';
+                    questionText.textContent = `${questionIndex + 1}. ${q.text}`;
+                    questionDiv.appendChild(questionText);
+
+                    const optionsDiv = document.createElement('div');
+                    optionsDiv.className = 'options';
+                    
+                    const options = [
+                        { text: '完全不符合', value: 1 },
+                        { text: '基本不符合', value: 2 },
+                        { text: '不确定', value: 3 },
+                        { text: '基本符合', value: 4 },
+                        { text: '完全符合', value: 5 }
+                    ];
+
+                    options.forEach(option => {
+                        const optionDiv = document.createElement('div');
+                        optionDiv.className = 'option';
+                        optionDiv.textContent = option.text;
+                        optionDiv.onclick = () => selectOption(questionIndex, option.value, optionDiv);
+                        optionsDiv.appendChild(optionDiv);
+                    });
+
+                    questionDiv.appendChild(optionsDiv);
+                    sectionDiv.appendChild(questionDiv);
+                });
+
+                container.appendChild(sectionDiv);
+            });
+        }
+
+        // 选择选项
+        function selectOption(questionIndex, value, element) {
+            answers[questionIndex] = value;
+            
+            // 更新选中状态
+            const options = element.parentElement.children;
+            Array.from(options).forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+
+            // 更新进度
+            updateProgress();
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const answered = answers.filter(a => a !== null).length;
+            const progress = (answered / allQuestions.length) * 100;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            
+            // 启用/禁用提交按钮
+            const submitBtn = document.getElementById('submit-btn');
+            if (answered === allQuestions.length) {
+                submitBtn.disabled = false;
+            } else {
+                submitBtn.disabled = true;
+            }
+        }
+
+        // 计算结果
+        function calculateResults() {
+            // 计算各维度分数
+            const controlScore = answers.slice(0, 6).reduce((a, b) => a + b, 0);
+            const jealousyScore = answers.slice(6, 12).reduce((a, b) => a + b, 0);
+            const dependencyScore = answers.slice(12, 18).reduce((a, b) => a + b, 0);
+            const insecurityScore = answers.slice(18, 24).reduce((a, b) => a + b, 0);
+
+            // 计算标准化分数 (z-score)
+            const controlZ = (controlScore - 18) / 5;
+            const jealousyZ = (jealousyScore - 18) / 5;
+            const dependencyZ = (dependencyScore - 18) / 5;
+            const insecurityZ = (insecurityScore - 18) / 5;
+
+            // 计算总分 (RPI)
+            const rpi = Math.round(50 + (controlZ * 0.3 + jealousyZ * 0.2 + dependencyZ * 0.3 + insecurityZ * 0.2) * 15);
+            const finalRPI = Math.max(0, Math.min(100, rpi));
+
+            // 显示结果
+            displayResults(finalRPI, {
+                control: { score: controlScore, z: controlZ.toFixed(2) },
+                jealousy: { score: jealousyScore, z: jealousyZ.toFixed(2) },
+                dependency: { score: dependencyScore, z: dependencyZ.toFixed(2) },
+                insecurity: { score: insecurityScore, z: insecurityZ.toFixed(2) }
+            });
+        }
+
+        // 显示结果
+        function displayResults(rpi, dimensions) {
+            // 隐藏问卷，显示结果
+            document.getElementById('questionnaire-page').classList.add('hidden');
+            document.getElementById('result-page').classList.remove('hidden');
+
+            // 显示总分
+            document.getElementById('total-score').textContent = rpi;
+            
+            // 确定等级
+            let level, levelText, interpretation, suggestions;
+            if (rpi < 30) {
+                level = '偏低（自由随性）';
+                levelText = '您的恋爱占有欲指数为 ' + rpi + ' 分，处于「偏低（自由随性）」水平。';
+                interpretation = '您在恋爱关系中表现出较低的占有欲，倾向于给予伴侣充分的自由和空间。您相信信任是关系的基础，不太会因为伴侣的独立活动而感到不安。这种态度有助于建立健康、平等的伴侣关系。';
+                suggestions = [
+                    '保持这种健康的关系态度，继续给予伴侣足够的信任和空间',
+                    '注意平衡自由与关心，确保伴侣能感受到你的爱与重视',
+                    '在必要时表达你的感受和需求，避免过度疏离'
+                ];
+            } else if (rpi < 45) {
+                level = '适中（恰到好处）';
+                levelText = '您的恋爱占有欲指数为 ' + rpi + ' 分，处于「适中（恰到好处）」水平。';
+                interpretation = '您在恋爱关系中展现出平衡的占有欲水平。您既能给予伴侣适当的自由空间，又能表达自己的关心和在意。这种平衡有助于维持健康、稳定的关系。';
+                suggestions = [
+                    '继续保持这种平衡的关系态度',
+                    '定期与伴侣沟通感受，确保双方需求得到满足',
+                    '在信任与关心之间找到最适合你们的平衡点'
+                ];
+            } else if (rpi < 70) {
+                level = '偏高（执着深情）';
+                levelText = '您的恋爱占有欲指数为 ' + rpi + ' 分，处于「偏高（执着深情）」水平。';
+                interpretation = '您在恋爱关系中表现出较强的占有欲，可能需要更多的安全感确认。这表明您深深投入于这段关系，但也可能给伴侣带来一定压力。这些特点可能影响您在恋爱关系中的行为模式和情感体验。';
+                suggestions = [
+                    '尝试培养独立的兴趣爱好，增强自我价值感，减少对伴侣的过度依赖',
+                    '学习信任和沟通技巧，用开放的对话替代监控和控制行为',
+                    '与伴侣进行开放诚实的沟通，分享您的感受和需求'
+                ];
+            } else {
+                level = '很高（强烈执着）';
+                levelText = '您的恋爱占有欲指数为 ' + rpi + ' 分，处于「很高（强烈执着）」水平。';
+                interpretation = '您表现出非常强烈的占有欲和控制倾向。这可能源于深层的不安全感或过往经历，可能会对关系造成较大压力，影响双方的幸福感。建议关注这些情绪背后的原因。';
+                suggestions = [
+                    '建议寻求专业心理咨询，探索占有欲背后的深层原因',
+                    '学习健康的情感表达方式，避免控制性行为',
+                    '培养自我认同和独立性，减少对关系的过度依赖',
+                    '与伴侣建立明确的边界和相互尊重的沟通模式'
+                ];
+            }
+
+            document.getElementById('level-badge').textContent = level;
+            document.getElementById('score-description').textContent = levelText;
+            document.getElementById('result-interpretation').textContent = interpretation;
+
+            // 动画显示分数条
+            setTimeout(() => {
+                document.getElementById('score-bar-fill').style.width = rpi + '%';
+            }, 300);
+
+            // 显示四维度
+            const dimensionsGrid = document.getElementById('dimensions-grid');
+            dimensionsGrid.innerHTML = '';
+            
+            const dimensionData = [
+                { name: '控制欲望', icon: '🎯', data: dimensions.control, desc: '对伴侣的控制倾向和监控行为' },
+                { name: '嫉妒强度', icon: '💚', data: dimensions.jealousy, desc: '嫉妒情绪的强度和频率' },
+                { name: '情感依赖', icon: '💝', data: dimensions.dependency, desc: '对伴侣的情感依赖程度' },
+                { name: '关系不安', icon: '⚠️', data: dimensions.insecurity, desc: '在关系中的不安全感水平' }
+            ];
+
+            dimensionData.forEach(dim => {
+                const normalizedScore = parseFloat(dim.data.z);
+                const percentage = Math.max(0, Math.min(100, (normalizedScore + 2) * 25));
+                
+                const dimDiv = document.createElement('div');
+                dimDiv.className = 'dimension-result';
+                dimDiv.innerHTML = `
+                    <h4><span class="dim-icon">${dim.icon}</span> ${dim.name}</h4>
+                    <div class="dim-score">${dim.data.z}</div>
+                    <div class="dimension-bar">
+                        <div class="dimension-bar-fill" style="width: 0%;" data-width="${percentage}%"></div>
+                    </div>
+                    <div class="dim-desc">${dim.desc}</div>
+                `;
+                dimensionsGrid.appendChild(dimDiv);
+            });
+
+            // 动画显示维度条
+            setTimeout(() => {
+                document.querySelectorAll('.dimension-bar-fill').forEach(bar => {
+                    bar.style.width = bar.dataset.width;
+                });
+            }, 500);
+
+            // 显示建议
+            const suggestionsList = document.getElementById('suggestions-list');
+            suggestionsList.innerHTML = '';
+            suggestions.forEach(suggestion => {
+                const li = document.createElement('li');
+                li.textContent = suggestion;
+                suggestionsList.appendChild(li);
+            });
+
+            // 显示详细分数
+            const detailScores = document.getElementById('detail-scores');
+            detailScores.innerHTML = '';
+            
+            const details = [
+                { name: '控制欲望量表（自测版）', desc: '评估在恋爱关系中对伴侣的控制欲望程度', ...dimensions.control },
+                { name: '嫉妒强度量表（自测版）', desc: '测量在恋爱关系中的嫉妒情绪强度', ...dimensions.jealousy },
+                { name: '情感依赖量表（自测版）', desc: '评估在恋爱关系中对伴侣的情感依赖程度', ...dimensions.dependency },
+                { name: '关系不安全感量表（自测版）', desc: '测量在恋爱关系中的不安全感和焦虑', ...dimensions.insecurity }
+            ];
+
+            details.forEach(detail => {
+                const percentile = Math.round((1 + parseFloat(detail.z)) * 50);
+                const detailDiv = document.createElement('div');
+                detailDiv.className = 'detail-item';
+                detailDiv.innerHTML = `
+                    <h4>${detail.name}</h4>
+                    <p>${detail.desc}</p>
+                    <div class="score-line">
+                        <div class="score-value">${detail.score}</div>
+                        <div class="score-stats">
+                            z: ${detail.z}<br>
+                            第${percentile}百分位
+                        </div>
+                    </div>
+                `;
+                detailScores.appendChild(detailDiv);
+            });
+
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 重新测试
+        function restartTest() {
+            // 重置所有答案
+            answers.fill(null);
+            
+            // 重置所有选项
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 重置进度条
+            document.getElementById('progress-fill').style.width = '0%';
+            document.getElementById('submit-btn').disabled = true;
+            
+            // 显示问卷，隐藏结果
+            document.getElementById('result-page').classList.add('hidden');
+            document.getElementById('questionnaire-page').classList.remove('hidden');
+            
+            // 滚动到顶部
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 页面加载时初始化
+        window.onload = function() {
+            initQuestionnaire();
+        };
+    </script>
+</body>
+</html>
